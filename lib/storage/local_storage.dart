@@ -1,26 +1,33 @@
-// Local storage simples para o habit tracker (memória)
+import 'package:hive_flutter/hive_flutter.dart';
+
 import '../models/habit.dart';
 
+/// Persistência local dos hábitos usando Hive.
 class LocalStorage {
-  final List<Habit> _habits;
+  static const String boxName = 'habits';
 
-  LocalStorage([List<Habit>? initial]) : _habits = initial ?? [];
+  Box<dynamic>? _box;
 
-  void addHabit(Habit habit) {
-    _habits.add(habit);
+  Future<void> init() async {
+    await Hive.initFlutter();
+    _box = await Hive.openBox<dynamic>(boxName);
   }
 
-  void removeHabit(String id) {
-    _habits.removeWhere((h) => h.id.toString() == id);
+  Future<List<Habit>> getHabits() async {
+    final box = _box;
+    if (box == null) return [];
+    return box.values
+        .whereType<Map>()
+        .map((m) => Habit.fromMap(Map<dynamic, dynamic>.from(m)))
+        .toList();
   }
 
-  void toggleHabit(String id) {
-    for (var habit in _habits) {
-      if (habit.id.toString() == id) {
-        habit.isCompleted = !habit.isCompleted;
-      }
+  Future<void> saveHabits(List<Habit> habits) async {
+    final box = _box;
+    if (box == null) return;
+    await box.clear();
+    for (final habit in habits) {
+      await box.put(habit.id, habit.toMap());
     }
   }
-
-  List<Habit> getHabits() => _habits;
 }

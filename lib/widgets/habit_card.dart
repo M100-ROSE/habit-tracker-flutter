@@ -1,22 +1,40 @@
 import 'package:flutter/material.dart';
+
 import '../models/habit.dart';
 
 class HabitCard extends StatelessWidget {
   final Habit habit;
+  final VoidCallback onToggle;
+  final VoidCallback? onTap;
 
-  const HabitCard({Key? key, required this.habit}) : super(key: key);
+  const HabitCard({
+    super.key,
+    required this.habit,
+    required this.onToggle,
+    this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {
+    final concluido = habit.isCompletedToday;
     return Card(
-      margin: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       child: ListTile(
-        title: Text(habit.name),
-        subtitle: Text(habit.isCompleted ? 'Concluído' : 'Pendente'),
-        trailing: Checkbox(
-          value: habit.isCompleted,
-          onChanged: (bool? value) {},
+        onTap: onTap,
+        leading: Checkbox(
+          value: concluido,
+          onChanged: (_) => onToggle(),
         ),
+        title: Text(
+          habit.name,
+          style: TextStyle(
+            decoration: concluido ? TextDecoration.lineThrough : null,
+          ),
+        ),
+        subtitle: Text(
+          'Sequência: ${habit.streak} dia(s) • ${habit.xp} XP',
+        ),
+        trailing: const Icon(Icons.chevron_right),
       ),
     );
   }
